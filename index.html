@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10141e">
+  <meta name="robots" content="noindex">
+  <title>TrendByMe — новогодние поздравления</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <section id="gallery" aria-labelledby="gallery-title">
+      <header class="brand">
+        <svg viewBox="0 0 42 23" aria-hidden="true"><path d="M4 19c6 0 6-12 13-12 5 0 6 7 11 7 6 0 5-10 10-10" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/></svg>
+        <span>TrendByMe</span>
+      </header>
+      <div class="intro">
+        <h1 id="gallery-title">Новогодние<br>поздравления</h1>
+      </div>
+      <div id="cards" class="cards"></div>
+      <noscript>Включи JavaScript, чтобы посмотреть сюжеты.</noscript>
+    </section>
+    <section id="preview" aria-labelledby="preview-title" hidden>
+      <header class="toolbar">
+        <button id="back" class="back" type="button"><span aria-hidden="true">‹</span> Назад</button>
+      </header>
+      <article class="preview-content">
+        <div id="frame" class="frame">
+          <video id="video" aria-labelledby="preview-title" controls playsinline preload="metadata"></video>
+        </div>
+        <h1 id="preview-title"></h1>
+        <p id="preview-detail"></p>
+        <div id="video-error" class="error" role="status" hidden>
+          <p>Не удалось загрузить видео.</p>
+          <button id="retry" type="button">Повторить</button>
+        </div>
+      </article>
+    </section>
+  </main>
+</body>
+</html>
