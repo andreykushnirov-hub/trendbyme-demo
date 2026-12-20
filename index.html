@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#10141e">
   <meta name="robots" content="noindex">
   <title>TrendByMe — новогодние поздравления</title>
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
   <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
-  <script src="app.js?v=4" defer></script>
+  <script src="app.js?v=5" defer></script>
 </head>
 <body>
   <main class="shell">
@@ -75,7 +75,9 @@
       <article class="preview-content">
         <h1 id="summary-title" tabindex="-1">Подтверждение заявки</h1>
         <div class="summary-scene">
-          <div id="summary-poster" class="summary-poster" aria-hidden="true"></div>
+          <div id="summary-poster" class="summary-poster">
+            <img id="summary-photo" alt="Фото для этого ролика" hidden>
+          </div>
           <div><h2 id="summary-scene"></h2><p id="summary-recipient"></p></div>
         </div>
         <p id="extended-notice" class="notice" hidden></p>

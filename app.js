@@ -117,7 +117,14 @@ function showSummary(key) {
   preview.hidden = true;
   summary.hidden = false;
   stopVideo();
-  document.getElementById("summary-poster").style.setProperty("--position", scenes[key].position);
+  const poster = document.getElementById("summary-poster");
+  const chosenPhoto = document.getElementById("summary-photo");
+  const showPhoto = Boolean(key === "portrait" && photoUrl);
+  poster.style.setProperty("--position", scenes[key].position);
+  poster.classList.toggle("has-upload", showPhoto);
+  chosenPhoto.hidden = !showPhoto;
+  if (showPhoto) chosenPhoto.src = photoUrl;
+  else chosenPhoto.removeAttribute("src");
   document.getElementById("summary-scene").textContent = scenes[key].title;
   document.getElementById("summary-recipient").textContent = `Кого поздравляем: ${draft.name.trim()}`;
   const notice = document.getElementById("extended-notice");
@@ -151,7 +158,7 @@ function renderRoute() {
   if (Object.hasOwn(scenes, key)) {
     activeScene = key;
     gallery.hidden = true;
-    const showReview = page === "summary" && draftFor(key).minimum;
+    const showReview = page === "summary" && draftFor(key).minimum && (key !== "portrait" || photoUrl);
     if (showReview) {
       showSummary(key);
     } else {
