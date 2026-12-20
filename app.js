@@ -29,7 +29,7 @@ for (const [key, scene] of Object.entries(scenes)) {
   const poster = document.createElement("span");
   poster.className = "poster";
   poster.style.setProperty("--position", scene.position);
-  poster.innerHTML = `<span class="play" aria-hidden="true">${playIcon}</span>`;
+  poster.innerHTML = `<span class="poster-image" aria-hidden="true"></span><span class="play" aria-hidden="true">${playIcon}</span>`;
   const caption = document.createElement("span");
   caption.className = "caption";
   if (key === "portrait") caption.innerHTML = photoIcon;

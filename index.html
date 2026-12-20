@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#10141e">
   <meta name="robots" content="noindex">
   <title>TrendByMe — новогодние поздравления</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
   <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
-  <script src="app.js" defer></script>
+  <script src="app.js?v=2" defer></script>
 </head>
 <body>
   <main class="shell">
@@ -18,14 +18,17 @@
         <span>TrendByMe</span>
       </header>
       <div class="intro">
-        <h1 id="gallery-title">Новогодние<br>поздравления</h1>
+        <h1 id="gallery-title">Новогодние поздравления</h1>
       </div>
       <div id="cards" class="cards"></div>
       <noscript>Включи JavaScript, чтобы посмотреть сюжеты.</noscript>
     </section>
     <section id="preview" aria-labelledby="preview-title" hidden>
       <header class="toolbar">
-        <button id="back" class="back" type="button"><span aria-hidden="true">‹</span> Назад</button>
+        <button id="back" class="back" type="button">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 4-6 6 6 6M3 10h14"/></svg>
+          Назад
+        </button>
       </header>
       <article class="preview-content">
         <div id="frame" class="frame">
