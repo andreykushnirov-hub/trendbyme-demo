@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#10141e">
   <meta name="robots" content="noindex">
   <title>TrendByMe — новогодние поздравления</title>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
   <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
-  <script src="app.js?v=3" defer></script>
+  <script src="app.js?v=4" defer></script>
 </head>
 <body>
   <main class="shell">
@@ -78,10 +78,14 @@
           <div id="summary-poster" class="summary-poster" aria-hidden="true"></div>
           <div><h2 id="summary-scene"></h2><p id="summary-recipient"></p></div>
         </div>
-        <p id="extended-notice" class="notice" hidden>Текст не помещается в ролик на 10 секунд.</p>
+        <p id="extended-notice" class="notice" hidden></p>
+        <fieldset class="duration-picker" aria-describedby="extended-notice">
+          <legend>Длительность ролика</legend>
+          <div id="duration-options" class="duration-options"></div>
+        </fieldset>
         <dl class="specs">
-          <div><dt>Длительность</dt><dd id="duration"></dd></div>
-          <div><dt>Примерная цена</dt><dd id="price"></dd></div>
+          <div><dt>Выбрано</dt><dd id="duration"></dd></div>
+          <div><dt>Примерная цена</dt><dd id="price" aria-live="polite"></dd></div>
         </dl>
         <p class="hint">Демо · без оплаты и генерации</p>
         <button id="confirm-demo" class="primary" type="button">Подтвердить в демо</button>

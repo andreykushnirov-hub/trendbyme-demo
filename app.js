@@ -22,8 +22,9 @@ const wishesError = document.getElementById("wishes-error");
 const photo = document.getElementById("photo");
 const photoError = document.getElementById("photo-error");
 const photoPreview = document.getElementById("photo-preview");
+const durationOptions = document.getElementById("duration-options");
 const drafts = new Map();
-const prices = { 10: 299, 20: 499, 30: 699 };
+const prices = new Map([[10, 299], [20, 499], [30, 699]]);
 const rubles = new Intl.NumberFormat("ru-RU", { style: "currency", currency: "RUB", maximumFractionDigits: 0 });
 let activeScene = null;
 let galleryScroll = 0;
@@ -57,7 +58,7 @@ for (const [key, scene] of Object.entries(scenes)) {
 }
 
 function draftFor(key) {
-  if (!drafts.has(key)) drafts.set(key, { name: "", wishes: "", seconds: null });
+  if (!drafts.has(key)) drafts.set(key, { name: "", wishes: "", minimum: null, seconds: null });
   return drafts.get(key);
 }
 
@@ -65,7 +66,7 @@ function saveDraft() {
   const draft = draftFor(activeScene);
   draft.name = recipient.value;
   draft.wishes = wishes.value;
-  draft.seconds = null;
+  draft.minimum = null;
 }
 
 function togglePhotoPreview() {
@@ -101,6 +102,16 @@ function showForm(key) {
   video.src = `media/${key}.mp4`;
 }
 
+function renderDuration(draft) {
+  document.getElementById("duration").textContent = `${draft.seconds} сек`;
+  document.getElementById("price").textContent = rubles.format(prices.get(draft.seconds));
+  document.getElementById("edit").textContent = draft.minimum === 10
+    ? "Изменить пожелания"
+    : "Сократить пожелания";
+  document.getElementById("confirmed").hidden = true;
+  document.getElementById("confirm-demo").disabled = false;
+}
+
 function showSummary(key) {
   const draft = draftFor(key);
   preview.hidden = true;
@@ -109,14 +120,30 @@ function showSummary(key) {
   document.getElementById("summary-poster").style.setProperty("--position", scenes[key].position);
   document.getElementById("summary-scene").textContent = scenes[key].title;
   document.getElementById("summary-recipient").textContent = `Кого поздравляем: ${draft.name.trim()}`;
-  document.getElementById("duration").textContent = `${draft.seconds} сек`;
-  document.getElementById("price").textContent = rubles.format(prices[draft.seconds]);
-  document.getElementById("extended-notice").hidden = draft.seconds === 10;
-  document.getElementById("edit").textContent = draft.seconds === 10
-    ? "Изменить пожелания"
-    : "Сократить пожелания";
-  document.getElementById("confirmed").hidden = true;
-  document.getElementById("confirm-demo").disabled = false;
+  const notice = document.getElementById("extended-notice");
+  notice.hidden = draft.minimum === 10;
+  notice.textContent = draft.minimum > 10
+    ? `Для этих пожеланий нужно не меньше ${draft.minimum} секунд.`
+    : "";
+  durationOptions.replaceChildren();
+  for (const [seconds, price] of prices) {
+    const option = document.createElement("label");
+    const radio = document.createElement("input");
+    const labels = document.createElement("span");
+    const labelSeconds = document.createElement("strong");
+    const labelPrice = document.createElement("span");
+    radio.type = "radio";
+    radio.name = "duration-choice";
+    radio.value = String(seconds);
+    radio.checked = seconds === draft.seconds;
+    radio.disabled = seconds < draft.minimum;
+    labelSeconds.textContent = `${seconds} сек`;
+    labelPrice.textContent = rubles.format(price);
+    labels.append(labelSeconds, labelPrice);
+    option.append(radio, labels);
+    durationOptions.append(option);
+  }
+  renderDuration(draft);
 }
 
 function renderRoute() {
@@ -124,7 +151,7 @@ function renderRoute() {
   if (Object.hasOwn(scenes, key)) {
     activeScene = key;
     gallery.hidden = true;
-    const showReview = page === "summary" && draftFor(key).seconds;
+    const showReview = page === "summary" && draftFor(key).minimum;
     if (showReview) {
       showSummary(key);
     } else {
@@ -164,6 +191,13 @@ window.addEventListener("popstate", renderRoute);
 document.getElementById("back").addEventListener("click", goBack);
 document.getElementById("summary-back").addEventListener("click", goBack);
 document.getElementById("edit").addEventListener("click", goBack);
+durationOptions.addEventListener("change", (event) => {
+  const radio = event.target;
+  if (!activeScene || radio.name !== "duration-choice" || radio.disabled) return;
+  const draft = draftFor(activeScene);
+  draft.seconds = Number(radio.value);
+  renderDuration(draft);
+});
 document.getElementById("confirm-demo").addEventListener("click", (event) => {
   document.getElementById("confirmed").hidden = false;
   event.currentTarget.disabled = true;
@@ -190,12 +224,13 @@ form.addEventListener("submit", (event) => {
   }
   const words = draft.wishes.trim().split(/\s+/u).filter(Boolean).length;
   const estimated = words ? 4 + Math.ceil(words / 2) : 10;
-  draft.seconds = [10, 20, 30].find((duration) => duration >= estimated);
-  if (!draft.seconds) {
+  draft.minimum = [...prices.keys()].find((duration) => duration >= estimated);
+  if (!draft.minimum) {
     wishesError.hidden = false;
     wishes.focus();
     return;
   }
+  if (!draft.seconds || draft.seconds < draft.minimum) draft.seconds = draft.minimum;
   history.pushState({ trendPreview: true }, "", `#${activeScene}/summary`);
   renderRoute();
 });
