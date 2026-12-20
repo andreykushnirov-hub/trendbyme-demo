@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#10141e">
   <meta name="robots" content="noindex">
   <title>TrendByMe — новогодние поздравления</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
   <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
-  <script src="app.js?v=2" defer></script>
+  <script src="app.js?v=3" defer></script>
 </head>
 <body>
   <main class="shell">
@@ -29,17 +29,64 @@
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 4-6 6 6 6M3 10h14"/></svg>
           Назад
         </button>
+        <span class="step" aria-label="Шаг 1 из 2">1 из 2 <i></i><i></i></span>
       </header>
       <article class="preview-content">
+        <h1 id="preview-title" tabindex="-1"></h1>
         <div id="frame" class="frame">
           <video id="video" aria-labelledby="preview-title" controls playsinline preload="metadata"></video>
         </div>
-        <h1 id="preview-title"></h1>
-        <p id="preview-detail"></p>
         <div id="video-error" class="error" role="status" hidden>
           <p>Не удалось загрузить видео.</p>
           <button id="retry" type="button">Повторить</button>
         </div>
+        <form id="personalize" class="form-panel">
+          <div id="photo-fields" hidden>
+            <label for="photo">Твоё фото</label>
+            <input id="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="photo-hint photo-error">
+            <p id="photo-hint" class="hint">JPG, PNG или WebP до 10 МБ. Фото останется в браузере.</p>
+            <p id="photo-error" class="hint form-error" role="alert" hidden></p>
+            <div id="photo-selection" class="photo-selection" hidden>
+              <img id="photo-preview" alt="Выбранное фото" width="56" height="56">
+              <button id="remove-photo" class="quiet" type="button">Удалить фото</button>
+            </div>
+          </div>
+          <label for="recipient">Кого поздравляем?</label>
+          <input id="recipient" type="text" placeholder="Например, Маша" maxlength="60" required>
+          <div class="label-row">
+            <label for="wishes">Что пожелать?</label>
+            <span class="hint">Необязательно</span>
+          </div>
+          <textarea id="wishes" rows="3" maxlength="300" placeholder="Напиши свои пожелания" aria-describedby="wishes-hint wishes-error"></textarea>
+          <p id="wishes-hint" class="hint">Если оставить пустым, прозвучит стандартное поздравление.</p>
+          <p id="wishes-error" class="hint form-error" role="alert" hidden>Сократи пожелания, чтобы они поместились в ролик до 30 секунд.</p>
+          <button class="primary" type="submit">Продолжить</button>
+        </form>
+      </article>
+    </section>
+    <section id="summary" aria-labelledby="summary-title" hidden>
+      <header class="toolbar">
+        <button id="summary-back" class="back" type="button">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 4-6 6 6 6M3 10h14"/></svg>
+          Назад
+        </button>
+        <span class="step complete" aria-label="Шаг 2 из 2">2 из 2 <i></i><i></i></span>
+      </header>
+      <article class="preview-content">
+        <h1 id="summary-title" tabindex="-1">Подтверждение заявки</h1>
+        <div class="summary-scene">
+          <div id="summary-poster" class="summary-poster" aria-hidden="true"></div>
+          <div><h2 id="summary-scene"></h2><p id="summary-recipient"></p></div>
+        </div>
+        <p id="extended-notice" class="notice" hidden>Текст не помещается в ролик на 10 секунд.</p>
+        <dl class="specs">
+          <div><dt>Длительность</dt><dd id="duration"></dd></div>
+          <div><dt>Примерная цена</dt><dd id="price"></dd></div>
+        </dl>
+        <p class="hint">Демо · без оплаты и генерации</p>
+        <button id="confirm-demo" class="primary" type="button">Подтвердить в демо</button>
+        <button id="edit" class="quiet" type="button">Изменить пожелания</button>
+        <p id="confirmed" class="notice" role="status" hidden>Демо пройдено. Данные не отправлены.</p>
       </article>
     </section>
   </main>

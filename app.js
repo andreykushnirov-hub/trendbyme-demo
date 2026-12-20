@@ -14,8 +14,21 @@ const preview = document.getElementById("preview");
 const frame = document.getElementById("frame");
 const video = document.getElementById("video");
 const errorNotice = document.getElementById("video-error");
+const summary = document.getElementById("summary");
+const form = document.getElementById("personalize");
+const recipient = document.getElementById("recipient");
+const wishes = document.getElementById("wishes");
+const wishesError = document.getElementById("wishes-error");
+const photo = document.getElementById("photo");
+const photoError = document.getElementById("photo-error");
+const photoPreview = document.getElementById("photo-preview");
+const drafts = new Map();
+const prices = { 10: 299, 20: 499, 30: 699 };
+const rubles = new Intl.NumberFormat("ru-RU", { style: "currency", currency: "RUB", maximumFractionDigits: 0 });
 let activeScene = null;
 let galleryScroll = 0;
+let photoUrl = null;
+let pendingPhoto = 0;
 
 const playIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg>';
 const photoIcon = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3" width="14" height="12" rx="2"/><circle cx="6" cy="7" r="1"/><path d="M3 13l4-3 2 2 3-4 3 3"/></svg>';
@@ -25,7 +38,7 @@ for (const [key, scene] of Object.entries(scenes)) {
   card.type = "button";
   card.className = "card";
   card.dataset.scene = key;
-  card.setAttribute("aria-label", `Смотреть пример: ${scene.title}`);
+  card.setAttribute("aria-label", `Открыть сюжет: ${scene.title}`);
   const poster = document.createElement("span");
   poster.className = "poster";
   poster.style.setProperty("--position", scene.position);
@@ -43,35 +56,93 @@ for (const [key, scene] of Object.entries(scenes)) {
   cards.append(card);
 }
 
+function draftFor(key) {
+  if (!drafts.has(key)) drafts.set(key, { name: "", wishes: "", seconds: null });
+  return drafts.get(key);
+}
+
+function saveDraft() {
+  const draft = draftFor(activeScene);
+  draft.name = recipient.value;
+  draft.wishes = wishes.value;
+  draft.seconds = null;
+}
+
+function togglePhotoPreview() {
+  const visible = Boolean(photoUrl && activeScene === "portrait");
+  if (visible) photoPreview.src = photoUrl;
+  else photoPreview.removeAttribute("src");
+  document.getElementById("photo-selection").hidden = !visible;
+}
+
+function stopVideo() {
+  if (!video.hasAttribute("src")) return;
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
+}
+
+function showForm(key) {
+  const scene = scenes[key];
+  const draft = draftFor(key);
+  preview.hidden = false;
+  summary.hidden = true;
+  errorNotice.hidden = true;
+  wishesError.hidden = true;
+  photoError.hidden = true;
+  recipient.setCustomValidity("");
+  recipient.value = draft.name;
+  wishes.value = draft.wishes;
+  photo.value = "";
+  document.getElementById("photo-fields").hidden = key !== "portrait";
+  togglePhotoPreview();
+  frame.style.setProperty("--position", scene.position);
+  document.getElementById("preview-title").textContent = scene.title;
+  video.src = `media/${key}.mp4`;
+}
+
+function showSummary(key) {
+  const draft = draftFor(key);
+  preview.hidden = true;
+  summary.hidden = false;
+  stopVideo();
+  document.getElementById("summary-poster").style.setProperty("--position", scenes[key].position);
+  document.getElementById("summary-scene").textContent = scenes[key].title;
+  document.getElementById("summary-recipient").textContent = `Кого поздравляем: ${draft.name.trim()}`;
+  document.getElementById("duration").textContent = `${draft.seconds} сек`;
+  document.getElementById("price").textContent = rubles.format(prices[draft.seconds]);
+  document.getElementById("extended-notice").hidden = draft.seconds === 10;
+  document.getElementById("edit").textContent = draft.seconds === 10
+    ? "Изменить пожелания"
+    : "Сократить пожелания";
+  document.getElementById("confirmed").hidden = true;
+  document.getElementById("confirm-demo").disabled = false;
+}
+
 function renderRoute() {
-  const key = location.hash.slice(1);
+  const [key, page] = location.hash.slice(1).split("/");
   if (Object.hasOwn(scenes, key)) {
-    const scene = scenes[key];
     activeScene = key;
     gallery.hidden = true;
-    preview.hidden = false;
-    errorNotice.hidden = true;
-    frame.style.setProperty("--position", scene.position);
-    document.getElementById("preview-title").textContent = scene.title;
-    document.getElementById("preview-detail").textContent = key === "portrait"
-      ? "Деморолик с примером персонального героя."
-      : "Деморолик с выбранным персонажем.";
-    video.src = `media/${key}.mp4`;
+    const showReview = page === "summary" && draftFor(key).seconds;
+    if (showReview) {
+      showSummary(key);
+    } else {
+      if (page) history.replaceState(history.state, "", `#${key}`);
+      showForm(key);
+    }
     telegram?.BackButton?.show();
     window.scrollTo(0, 0);
-    document.getElementById("back").focus({ preventScroll: true });
+    document.getElementById(showReview ? "summary-title" : "preview-title").focus({ preventScroll: true });
     return;
   }
 
   const previous = activeScene;
   activeScene = null;
-  if (video.hasAttribute("src")) {
-    video.pause();
-    video.removeAttribute("src");
-    video.load();
-  }
   preview.hidden = true;
+  summary.hidden = true;
   gallery.hidden = false;
+  stopVideo();
   telegram?.BackButton?.hide();
   if (previous) {
     cards.querySelector(`[data-scene="${previous}"]`)?.focus({ preventScroll: true });
@@ -91,17 +162,92 @@ function goBack() {
 
 window.addEventListener("popstate", renderRoute);
 document.getElementById("back").addEventListener("click", goBack);
+document.getElementById("summary-back").addEventListener("click", goBack);
+document.getElementById("edit").addEventListener("click", goBack);
+document.getElementById("confirm-demo").addEventListener("click", (event) => {
+  document.getElementById("confirmed").hidden = false;
+  event.currentTarget.disabled = true;
+});
+form.addEventListener("input", () => {
+  recipient.setCustomValidity("");
+  wishesError.hidden = true;
+  saveDraft();
+});
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  saveDraft();
+  const draft = draftFor(activeScene);
+  if (!draft.name.trim()) {
+    recipient.setCustomValidity("Введи имя получателя.");
+    recipient.reportValidity();
+    return;
+  }
+  if (activeScene === "portrait" && !photoUrl) {
+    photoError.textContent = "Выбери фото, чтобы продолжить.";
+    photoError.hidden = false;
+    photo.focus();
+    return;
+  }
+  const words = draft.wishes.trim().split(/\s+/u).filter(Boolean).length;
+  const estimated = words ? 4 + Math.ceil(words / 2) : 10;
+  draft.seconds = [10, 20, 30].find((duration) => duration >= estimated);
+  if (!draft.seconds) {
+    wishesError.hidden = false;
+    wishes.focus();
+    return;
+  }
+  history.pushState({ trendPreview: true }, "", `#${activeScene}/summary`);
+  renderRoute();
+});
+photo.addEventListener("change", () => {
+  const version = ++pendingPhoto;
+  const file = photo.files[0];
+  photoError.hidden = true;
+  if (!file) return;
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 10 * 1024 * 1024) {
+    photoError.textContent = "Выбери JPG, PNG или WebP до 10 МБ.";
+    photoError.hidden = false;
+    photo.value = "";
+    return;
+  }
+  const candidate = URL.createObjectURL(file);
+  const check = new Image();
+  check.onload = () => {
+    if (version !== pendingPhoto) {
+      URL.revokeObjectURL(candidate);
+      return;
+    }
+    if (photoUrl) URL.revokeObjectURL(photoUrl);
+    photoUrl = candidate;
+    togglePhotoPreview();
+  };
+  check.onerror = () => {
+    URL.revokeObjectURL(candidate);
+    if (version !== pendingPhoto) return;
+    photoError.textContent = "Не удалось открыть фото. Выбери другой файл.";
+    photoError.hidden = false;
+    photo.value = "";
+  };
+  check.src = candidate;
+});
+document.getElementById("remove-photo").addEventListener("click", () => {
+  ++pendingPhoto;
+  if (photoUrl) URL.revokeObjectURL(photoUrl);
+  photoUrl = null;
+  photo.value = "";
+  togglePhotoPreview();
+  photo.focus();
+});
 document.getElementById("retry").addEventListener("click", () => {
   if (!activeScene) return;
   errorNotice.hidden = true;
   video.load();
 });
 video.addEventListener("error", () => {
-  if (activeScene) errorNotice.hidden = false;
+  if (activeScene && !preview.hidden) errorNotice.hidden = false;
 });
 
-const initialKey = location.hash.slice(1);
-if (Object.hasOwn(scenes, initialKey)) renderRoute();
+renderRoute();
 telegram?.BackButton?.onClick(goBack);
 telegram?.ready();
 telegram?.expand();
