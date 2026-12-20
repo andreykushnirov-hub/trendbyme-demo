@@ -75,23 +75,27 @@ button:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
 }
 .brand { gap: 10px; font-size: 19px; font-weight: 720; letter-spacing: -.025em; }
 .brand svg { width: 35px; height: 23px; color: var(--coral); }
+#gallery {
+  position: relative;
+  isolation: isolate;
+}
+#gallery::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(-1 * var(--side)) auto;
+  height: calc(var(--safe-top) + var(--brand-height) + var(--intro-height) + 35px);
+  background:
+    linear-gradient(90deg, #10141ef5 0%, #10141eba 37%, #10141e24 79%),
+    url("media/aurora.webp") 54% 46% / cover no-repeat;
+  mask-image: linear-gradient(180deg, #0003 0%, #000b 23%, #000 48%, #000 67%, transparent 100%);
+  pointer-events: none;
+}
 .intro {
   position: relative;
   display: flex;
   align-items: center;
   height: var(--intro-height);
-  isolation: isolate;
-}
-.intro::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0 calc(-1 * var(--side)) -22px;
-  background:
-    linear-gradient(90deg, #111622bb, transparent 75%),
-    url("media/aurora.webp") 58% 47% / cover no-repeat;
-  mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 53%, transparent 98%);
-  pointer-events: none;
 }
 h1 { margin: 0; font-size: clamp(22px, 6vw, 29px); line-height: 1.12; letter-spacing: -.025em; }
 .intro h1 {
